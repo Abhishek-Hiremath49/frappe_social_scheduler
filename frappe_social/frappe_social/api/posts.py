@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # """
 # Posts API for Frappe Social Media Scheduler
 # """
@@ -84,6 +85,8 @@
 
 #     return {"valid": len(errors) == 0, "errors": errors, "warnings": warnings}
 
+=======
+>>>>>>> abhi/main
 """
 Posts API for Frappe Social Media Scheduler
 """
@@ -96,12 +99,18 @@ from frappe.utils import now_datetime, get_datetime
 @frappe.whitelist()
 def publish_now(post_name: str) -> dict:
     """Publish a post immediately"""
+<<<<<<< HEAD
+=======
+    from frappe_social.frappe_social.services.post_service import PostService
+
+>>>>>>> abhi/main
     post = frappe.get_doc("Social Post", post_name)
 
     # Allow publishing from Draft, Scheduled, or Failed
     if post.status not in ["Draft", "Scheduled", "Failed", "Cancelled"]:
         frappe.throw(_("Cannot publish post with status '{0}'").format(post.status))
 
+<<<<<<< HEAD
     # Check if this is an ad
     if post.is_ad:
         # For ads, handle submit if needed and call publish_as_ad
@@ -118,6 +127,8 @@ def publish_now(post_name: str) -> dict:
     # For normal posts, use PostService
     from frappe_social.frappe_social.services.post_service import PostService
     
+=======
+>>>>>>> abhi/main
     # If it's a Draft, submit it first (DocStatus=1)
     if post.docstatus == 0 or post.docstatus == 2:
         post.scheduled_time = now_datetime()
@@ -161,7 +172,10 @@ def cancel(post_name: str) -> dict:
 
     return PostService.cancel_scheduled_post(post_name)
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> abhi/main
 @frappe.whitelist()
 def validate_content(content: str, platforms: list) -> dict:
     """Validate content against platform limits"""

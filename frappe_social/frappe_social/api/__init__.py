@@ -12,8 +12,13 @@ from frappe_social.frappe_social.api.oauth import (
     initiate_oauth,
     disconnect,
     test_connection,
+<<<<<<< HEAD
     # get_available_pages,
     # connect_page,
+=======
+    get_available_pages,
+    connect_page,
+>>>>>>> abhi/main
 )
 
 # Post APIs

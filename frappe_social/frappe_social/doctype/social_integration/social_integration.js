@@ -5,13 +5,24 @@ frappe.ui.form.on('Social Integration', {
     refresh: function (frm) {
         // Block manual creation - redirect to list
         if (frm.is_new()) {
+<<<<<<< HEAD
+=======
+            frappe.show_alert({
+                message: __('Use "Connect Account" button to add integrations'),
+                indicator: 'orange'
+            });
+>>>>>>> abhi/main
             frappe.set_route('List', 'Social Integration');
             return;
         }
 
         // Add Connect button for disconnected integrations
         if (frm.doc.connection_status !== 'Connected') {
+<<<<<<< HEAD
             frm.add_custom_button(__('Re-Connect'), function () {
+=======
+            frm.add_custom_button(__('Connect Account'), function () {
+>>>>>>> abhi/main
                 frm.trigger('connect_account');
             }, __('Actions'));
         }
@@ -41,6 +52,7 @@ frappe.ui.form.on('Social Integration', {
     },
 
     connect_account: function (frm) {
+<<<<<<< HEAD
         let popup = null;
         let checkInterval = null;
         
@@ -70,10 +82,13 @@ frappe.ui.form.on('Social Integration', {
 
         window.addEventListener('message', messageHandler);
 
+=======
+>>>>>>> abhi/main
         frappe.call({
             method: 'frappe_social.frappe_social.api.oauth.initiate_oauth',
             args: {
                 platform: frm.doc.platform,
+<<<<<<< HEAD
                 integration: frm.doc.name,
                 account_name: frm.doc.account_name
             },
@@ -137,6 +152,29 @@ frappe.ui.form.on('Social Integration', {
                         message: __('Complete authorization in the popup'),
                         indicator: 'blue'
                     });
+=======
+                integration: frm.doc.name
+            },
+            callback: function (r) {
+                if (r.message && r.message.authorization_url) {
+                    const popup = window.open(
+                        r.message.authorization_url,
+                        'oauth_popup',
+                        'width=600,height=700,scrollbars=yes'
+                    );
+
+                    frappe.show_alert({
+                        message: __('Complete authorization in the popup window'),
+                        indicator: 'blue'
+                    });
+
+                    const pollTimer = setInterval(function () {
+                        if (popup.closed) {
+                            clearInterval(pollTimer);
+                            frm.reload_doc();
+                        }
+                    }, 1000);
+>>>>>>> abhi/main
                 }
             }
         });

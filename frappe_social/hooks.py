@@ -18,12 +18,16 @@ scheduler_events = {
         "* * * * *": ["frappe_social.frappe_social.tasks.publish_scheduled_posts"],
         # Daily at midnight - reset rate limit counters
         "0 0 * * *": ["frappe_social.frappe_social.tasks.reset_rate_limit_counters"],
+<<<<<<< HEAD
         # Every 6 hours - fetch daily analytics
         "0 */6 * * *": ["frappe_social.frappe_social.tasks.fetch_daily_analytics"],
+=======
+>>>>>>> abhi/main
     },
     # Hourly - refresh expiring tokens AND fetch analytics
     "hourly": [
         "frappe_social.frappe_social.tasks.refresh_expiring_tokens",
+<<<<<<< HEAD
         "frappe_social.frappe_social.tasks.fetch_post_analytics",
     ],
 }
@@ -36,3 +40,9 @@ doc_events = {
 doctype_js = {
     "Marketing Campaign": "public/js/marketing_campaign.js"
 }
+=======
+        "frappe_social.frappe_social.tasks.fetch_daily_analytics",
+        "frappe_social.frappe_social.tasks.fetch_post_analytics",
+    ],
+}
+>>>>>>> abhi/main

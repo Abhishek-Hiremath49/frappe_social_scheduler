@@ -19,8 +19,11 @@ from frappe.utils import get_url, now_datetime, add_to_date
 # OAuth Initiation
 # =============================================================================
 
+<<<<<<< HEAD
 settings = frappe.get_single("Social Settings")
 api_version = settings.meta_api_version or "v24.0"
+=======
+>>>>>>> abhi/main
 
 @frappe.whitelist()
 def initiate_oauth(
@@ -36,9 +39,16 @@ def initiate_oauth(
         "user": frappe.session.user,
     }
     redirect_uri = get_callback_url(platform)
+<<<<<<< HEAD
 
     auth_url = _get_auth_url(platform, settings, redirect_uri, state)
     frappe.cache().set_value(f"oauth_state_{state}", cache_data, expires_in_sec=180)
+=======
+    settings = frappe.get_single("Social Settings")
+
+    auth_url = _get_auth_url(platform, settings, redirect_uri, state)
+    frappe.cache().set_value(f"oauth_state_{state}", cache_data, expires_in_sec=600)
+>>>>>>> abhi/main
 
     return {"authorization_url": auth_url, "state": state}
 
@@ -82,6 +92,7 @@ def _get_auth_url(platform: str, settings, redirect_uri: str, state: str) -> str
 
     elif platform in ["Instagram", "Facebook"]:
         scopes = [
+<<<<<<< HEAD
             "public_profile",
             "pages_show_list",
             "pages_read_engagement",
@@ -92,6 +103,20 @@ def _get_auth_url(platform: str, settings, redirect_uri: str, state: str) -> str
         ]
         if platform == "Instagram":
             scopes = ["instagram_basic", "instagram_content_publish", "instagram_manage_insights", "instagram_manage_comments"]
+=======
+            "pages_show_list",
+            "pages_read_engagement",
+            "pages_manage_posts",
+            "pages_read_user_content",
+            "business_management",
+            "email",
+            "public_profile",
+            "ads_management",
+            "ads_read",
+        ]
+        if platform == "Instagram":
+            scopes.extend(["instagram_basic", "instagram_content_publish", "instagram_manage_insights"])
+>>>>>>> abhi/main
         params = {
             "client_id": settings.meta_app_id,
             "redirect_uri": redirect_uri,
@@ -99,7 +124,11 @@ def _get_auth_url(platform: str, settings, redirect_uri: str, state: str) -> str
             "state": state,
             "response_type": "code",
         }
+<<<<<<< HEAD
         return f"https://www.facebook.com/{api_version}/dialog/oauth?{'&'.join(f'{k}={frappe.utils.quoted(str(v))}' for k,v in params.items())}"
+=======
+        return f"https://www.facebook.com/v24.0/dialog/oauth?{'&'.join(f'{k}={frappe.utils.quoted(str(v))}' for k,v in params.items())}"
+>>>>>>> abhi/main
 
     elif platform == "YouTube":
         params = {
@@ -235,6 +264,215 @@ def callback_linkedin():
     return _oauth_success_redirect(integration.name)
 
 
+<<<<<<< HEAD
+=======
+# =============================================================================
+# Meta (Facebook/Instagram) Handler
+# =============================================================================
+
+
+@frappe.whitelist(allow_guest=True)
+def callback_facebook():
+    return _handle_meta_callback("Facebook")
+
+
+@frappe.whitelist(allow_guest=True)
+def callback_instagram():
+    return _handle_meta_callback("Instagram")
+
+
+def _handle_meta_callback(platform: str):
+    """Handle Facebook/Instagram OAuth callback"""
+    code, state, error = (
+        frappe.request.args.get("code"),
+        frappe.request.args.get("state"),
+        frappe.request.args.get("error"),
+    )
+    if error:
+        return _oauth_error_redirect(f"{platform}: {error}")
+
+    cache_data = frappe.cache().get_value(f"oauth_state_{state}")
+    if not cache_data or cache_data.get("platform") != platform:
+        return _oauth_error_redirect("Invalid OAuth state")
+
+    settings = frappe.get_single("Social Settings")
+    api_version = settings.meta_api_version or "v21.0"
+
+    # Get long-lived token
+    short_token = (
+        requests.get(
+            f"https://graph.facebook.com/{api_version}/oauth/access_token",
+            params={
+                "client_id": settings.meta_app_id,
+                "client_secret": settings.get_password("meta_app_secret"),
+                "redirect_uri": get_callback_url(platform),
+                "code": code,
+            },
+        )
+        .json()
+        .get("access_token")
+    )
+
+    long_token_data = requests.get(
+        f"https://graph.facebook.com/{api_version}/oauth/access_token",
+        params={
+            "grant_type": "fb_exchange_token",
+            "client_id": settings.meta_app_id,
+            "client_secret": settings.get_password("meta_app_secret"),
+            "fb_exchange_token": short_token,
+        },
+    ).json()
+
+    user_token = long_token_data.get("access_token", short_token)
+    expires_in = long_token_data.get("expires_in", 5184000)
+
+    # Get user info
+    me_data = requests.get(
+        f"https://graph.facebook.com/{api_version}/me",
+        params={"access_token": user_token, "fields": "id,name,email"},
+    ).json()
+
+    # Get pages
+    pages = (
+        requests.get(
+            f"https://graph.facebook.com/{api_version}/me/accounts",
+            params={"access_token": user_token, "fields": "id,name,access_token,picture{url},fan_count"},
+        )
+        .json()
+        .get("data", [])
+    )
+
+    if not pages:
+        return _oauth_error_redirect("No Facebook Pages found. Create a Page first.")
+
+    # For Instagram, get linked IG accounts
+    if platform == "Instagram":
+        ig_pages = []
+        for page in pages:
+            ig_data = requests.get(
+                f"https://graph.facebook.com/{api_version}/{page['id']}",
+                params={
+                    "access_token": page["access_token"],
+                    "fields": "instagram_business_account{id,username,profile_picture_url,followers_count}",
+                },
+            ).json()
+            if ig_data.get("instagram_business_account"):
+                ig = ig_data["instagram_business_account"]
+                ig_pages.append(
+                    {
+                        "page_id": page["id"],
+                        "page_access_token": page["access_token"],
+                        "instagram_id": ig["id"],
+                        "instagram_username": ig.get("username", ""),
+                        "followers_count": ig.get("followers_count", 0),
+                    }
+                )
+        if not ig_pages:
+            return _oauth_error_redirect("No Instagram Business accounts found.")
+        pages = ig_pages
+
+    # Store session for page selection
+    session_key = secrets.token_urlsafe(32)
+    frappe.cache().set_value(
+        f"meta_pages_{session_key}",
+        {
+            "platform": platform,
+            "user": cache_data["user"],
+            "user_access_token": user_token,
+            "expires_in": expires_in,
+            "pages": pages,
+            "auth_user_id": me_data.get("id"),
+            "auth_user_name": me_data.get("name"),
+            "account_name": cache_data.get("account_name"),
+            "account_description": cache_data.get("account_description"),
+            "organization": cache_data.get("organization"),
+        },
+        expires_in_sec=600,
+    )
+
+    frappe.cache().delete_value(f"oauth_state_{state}")
+
+    # Single page - connect directly
+    if len(pages) == 1:
+        frappe.set_user(cache_data["user"])
+        return _connect_meta_page(session_key, 0)
+
+    # Multiple pages - redirect to selection
+    frappe.local.response.update(
+        {"type": "redirect", "location": f"/select-social-page?session={session_key}&platform={platform}"}
+    )
+
+
+@frappe.whitelist()
+def get_available_pages(session_key: str) -> dict:
+    """Get pages for selection UI"""
+    cache_data = frappe.cache().get_value(f"meta_pages_{session_key}")
+    if not cache_data or cache_data["user"] != frappe.session.user:
+        frappe.throw(_("Session expired"))
+
+    platform = cache_data["platform"]
+    formatted = []
+    for i, page in enumerate(cache_data["pages"]):
+        if platform == "Instagram":
+            formatted.append(
+                {
+                    "index": i,
+                    "id": page["instagram_id"],
+                    "name": f"@{page['instagram_username']}",
+                    "followers": page.get("followers_count", 0),
+                }
+            )
+        else:
+            formatted.append(
+                {"index": i, "id": page["id"], "name": page["name"], "followers": page.get("fan_count", 0)}
+            )
+
+    return {"platform": platform, "pages": formatted}
+
+
+@frappe.whitelist()
+def connect_page(session_key: str, page_index: int) -> dict:
+    return _connect_meta_page(session_key, int(page_index))
+
+
+def _connect_meta_page(session_key: str, page_index: int):
+    """Connect a specific Meta page"""
+    cache_data = frappe.cache().get_value(f"meta_pages_{session_key}")
+    if not cache_data:
+        frappe.throw(_("Session expired"))
+
+    page = cache_data["pages"][page_index]
+    platform = cache_data["platform"]
+
+    if platform == "Instagram":
+        profile_id, profile_name = page["instagram_id"], page["instagram_username"]
+        page_id, page_token = page["page_id"], page["page_access_token"]
+        account_type, followers = "Business", page.get("followers_count", 0)
+    else:
+        profile_id, profile_name = page["id"], page["name"]
+        page_id, page_token = page["id"], page["access_token"]
+        account_type, followers = "Page", page.get("fan_count", 0)
+
+    integration = _save_integration(
+        platform=platform,
+        profile_id=profile_id,
+        profile_name=profile_name,
+        profile_image=page.get("picture", {}).get("data", {}).get("url"),
+        access_token=cache_data["user_access_token"],
+        expires_in=cache_data["expires_in"],
+        page_id=page_id,
+        page_access_token=page_token,
+        account_type=account_type,
+        followers_count=followers,
+        account_name=cache_data.get("account_name"),
+        account_description=cache_data.get("account_description"),
+        organization=cache_data.get("organization"),
+    )
+
+    return _oauth_success_redirect(integration.name)
+
+
+>>>>>>> abhi/main
 @frappe.whitelist(allow_guest=True)
 def callback_youtube():
     code, state, error = (
@@ -301,6 +539,7 @@ def callback_youtube():
     frappe.cache().delete_value(f"oauth_state_{state}")
     return _oauth_success_redirect(integration.name)
 
+<<<<<<< HEAD
 # =============================================================================
 # Meta (Facebook/Instagram) Handler
 # =============================================================================
@@ -480,11 +719,29 @@ def _save_integration(
     page_access_token: str = None,
     refresh_token: str = None,
     expires_in: int = None,
+=======
+
+# =============================================================================
+# Integration Management
+# =============================================================================
+
+
+def _save_integration(
+    platform: str,
+    profile_id: str,
+    profile_name: str,
+    access_token: str,
+    refresh_token: str = None,
+    expires_in: int = None,
+    page_id: str = None,
+    page_access_token: str = None,
+>>>>>>> abhi/main
     account_type: str = None,
     followers_count: int = 0,
     account_name: str = None,
     organization: str = None,
     account_description: str = None,
+<<<<<<< HEAD
     authorized_user_id: str = None,
     authorized_user_name: str = None,
     authorized_user_email: str = None,
@@ -579,6 +836,66 @@ def _save_integration(
                     file_name = f"{platform}_{profile_name}_profile.{ext}".replace(" ", "_")
 
                     file_doc = frappe.get_doc({
+=======
+    profile_image: str = None,
+):
+    """Create or update Social Integration"""
+    existing = frappe.db.get_value(
+        "Social Integration", {"platform": platform, "profile_id": profile_id}, "name"
+    )
+
+    if existing:
+        integration = frappe.get_doc("Social Integration", existing)
+    else:
+        integration = frappe.new_doc("Social Integration")
+        integration.platform = platform
+
+    integration.profile_id = profile_id
+    integration.profile_name = profile_name
+    integration.access_token = access_token
+    integration.connection_status = "Connected"
+    integration.enabled = 1
+    integration.last_error = None
+
+    if account_name:
+        integration.account_name = account_name
+    if account_description:
+        integration.account_description = account_description
+    if organization:
+        integration.organization = organization
+
+    if account_type:
+        integration.account_type = account_type
+    if followers_count:
+        integration.followers_count = followers_count
+    if refresh_token:
+        integration.refresh_token = refresh_token
+    if expires_in:
+        integration.token_expiry = add_to_date(now_datetime(), seconds=expires_in)
+    if page_id:
+        integration.page_id = page_id
+    if page_access_token:
+        integration.page_access_token = page_access_token
+    if profile_image:
+        integration.profile_image = profile_image
+
+    integration.save(ignore_permissions=True)
+
+    if profile_image:
+        try:
+            response = requests.get(profile_image)
+            if response.status_code == 200:
+                # Guess file extension
+                content_type = response.headers.get("content-type", "image/jpeg")
+                ext = content_type.split("/")[-1]
+                if ext not in ["jpeg", "jpg", "png", "gif", "webp"]:
+                    ext = "jpg"
+
+                file_name = f"{platform}_{profile_name}_profile.{ext}"
+
+                file_doc = frappe.get_doc(
+                    {
+>>>>>>> abhi/main
                         "doctype": "File",
                         "file_name": file_name,
                         "attached_to_doctype": "Social Integration",
@@ -587,6 +904,7 @@ def _save_integration(
                         "content": response.content,
                         "is_private": 0,
                         "decode": False,
+<<<<<<< HEAD
                     })
                     file_doc.insert(ignore_permissions=True)
 
@@ -610,6 +928,23 @@ def _save_integration(
         frappe.logger().error(error_msg)
         frappe.log_error(frappe.get_traceback(), f"Social Integration Save Failed - {platform}")
         raise Exception(error_msg)
+=======
+                    }
+                )
+                file_doc.insert(ignore_permissions=True)
+
+                # Set the profile_image field to the new file
+                integration.profile_image = file_doc.file_url
+                integration.save(ignore_permissions=True)
+
+        except Exception as e:
+            frappe.log_error(
+                f"Failed to fetch profile image for {profile_name}: {str(e)}", "OAuth Profile Image"
+            )
+
+    frappe.db.commit()
+    return integration
+>>>>>>> abhi/main
 
 
 @frappe.whitelist()
@@ -648,7 +983,11 @@ def test_connection(integration: str) -> dict:
             token = doc.get_password("page_access_token") or doc.get_password("access_token")
             valid = (
                 requests.get(
+<<<<<<< HEAD
                     f"https://graph.facebook.com/{settings.meta_api_version or 'v24.0'}/me",
+=======
+                    f"https://graph.facebook.com/{settings.meta_api_version or 'v21.0'}/me",
+>>>>>>> abhi/main
                     params={"access_token": token},
                 ).status_code
                 == 200
@@ -683,8 +1022,14 @@ def _oauth_error_redirect(message: str):
     frappe.local.response["location"] = f"/app/social-integration?error={frappe.utils.quoted(message)}"
 
 
+<<<<<<< HEAD
 def _oauth_success_redirect(integration_name: str, platform: str = None):
     """Render success page that auto-closes popup"""
     
     frappe.local.response["type"] = "redirect"
     frappe.local.response["location"] = f"/app/social-integration?oauth_success={integration_name}&platform={platform or ''}"
+=======
+def _oauth_success_redirect(integration_name: str):
+    frappe.local.response["type"] = "redirect"
+    frappe.local.response["location"] = f"/app/social-integration/{integration_name}"
+>>>>>>> abhi/main

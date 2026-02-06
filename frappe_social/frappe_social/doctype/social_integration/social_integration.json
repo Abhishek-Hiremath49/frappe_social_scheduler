@@ -1,7 +1,11 @@
 {
  "actions": [],
  "allow_import": 1,
+<<<<<<< HEAD
  "autoname": "format:{platform}-{profile_name}{page_name}",
+=======
+ "autoname": "format:{platform}-{profile_name}",
+>>>>>>> abhi/main
  "creation": "2025-12-15 12:16:24.021555",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -16,7 +20,10 @@
   "profile_image",
   "profile_section",
   "profile_name",
+<<<<<<< HEAD
   "page_name",
+=======
+>>>>>>> abhi/main
   "account_type",
   "profile_url",
   "profile_image_url",
@@ -45,6 +52,10 @@
   {
    "fieldname": "platform",
    "fieldtype": "Select",
+<<<<<<< HEAD
+=======
+   "in_list_view": 1,
+>>>>>>> abhi/main
    "in_standard_filter": 1,
    "label": "Platform",
    "options": "Twitter\nLinkedIn\nInstagram\nFacebook\nYouTube",
@@ -73,7 +84,10 @@
    "label": "Profile Information"
   },
   {
+<<<<<<< HEAD
    "depends_on": "eval:doc.platform === \"Instagram\"",
+=======
+>>>>>>> abhi/main
    "fieldname": "profile_id",
    "fieldtype": "Data",
    "label": "Profile ID",
@@ -82,8 +96,13 @@
   {
    "fieldname": "profile_name",
    "fieldtype": "Data",
+<<<<<<< HEAD
    "label": "Profile Name",
    "read_only": 1
+=======
+   "in_list_view": 1,
+   "label": "Profile Name"
+>>>>>>> abhi/main
   },
   {
    "fieldname": "profile_url",
@@ -103,6 +122,7 @@
    "fieldtype": "Column Break"
   },
   {
+<<<<<<< HEAD
    "fieldname": "account_type",
    "fieldtype": "Select",
    "label": "Account Type",
@@ -114,6 +134,20 @@
    "fieldname": "page_id",
    "fieldtype": "Data",
    "label": "Page ID",
+=======
+   "default": "Personal",
+   "fieldname": "account_type",
+   "fieldtype": "Select",
+   "label": "Account Type",
+   "options": "Personal\nBusiness\nPage\nOrganization\nChannel",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.platform === \"Instagram\"",
+   "fieldname": "page_id",
+   "fieldtype": "Data",
+   "label": "Page/Channel ID",
+>>>>>>> abhi/main
    "read_only": 1
   },
   {
@@ -153,13 +187,21 @@
    "collapsible": 1,
    "fieldname": "oauth_section",
    "fieldtype": "Section Break",
+<<<<<<< HEAD
    "hidden": 1,
+=======
+>>>>>>> abhi/main
    "label": "OAuth Tokens"
   },
   {
    "fieldname": "access_token",
    "fieldtype": "Password",
+<<<<<<< HEAD
    "label": "Access Token"
+=======
+   "label": "Access Token",
+   "read_only": 1
+>>>>>>> abhi/main
   },
   {
    "fieldname": "refresh_token",
@@ -191,14 +233,23 @@
   },
   {
    "fieldname": "page_access_token",
+<<<<<<< HEAD
    "fieldtype": "Text",
    "label": "Page Access Token"
+=======
+   "fieldtype": "Password",
+   "label": "Page Access Token",
+   "read_only": 1
+>>>>>>> abhi/main
   },
   {
    "collapsible": 1,
    "fieldname": "error_section",
    "fieldtype": "Section Break",
+<<<<<<< HEAD
    "hidden": 1,
+=======
+>>>>>>> abhi/main
    "label": "Error Information"
   },
   {
@@ -248,6 +299,7 @@
    "fieldtype": "Attach Image",
    "hidden": 1,
    "label": "Profile Image"
+<<<<<<< HEAD
   },
   {
    "fieldname": "page_name",
@@ -255,11 +307,17 @@
    "in_list_view": 1,
    "label": "Page Name",
    "read_only": 1
+=======
+>>>>>>> abhi/main
   }
  ],
  "image_field": "profile_image",
  "links": [],
+<<<<<<< HEAD
  "modified": "2026-02-05 12:11:49.633841",
+=======
+ "modified": "2026-01-06 20:59:17.963937",
+>>>>>>> abhi/main
  "modified_by": "Administrator",
  "module": "Frappe Social",
  "name": "Social Integration",
@@ -289,11 +347,30 @@
    "role": "Scheduler",
    "share": 1,
    "write": 1
+<<<<<<< HEAD
+=======
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+>>>>>>> abhi/main
   }
  ],
  "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
+<<<<<<< HEAD
+=======
+ "title_field": "profile_name",
+>>>>>>> abhi/main
  "track_changes": 1
 }

@@ -183,7 +183,11 @@
             function connectNext() {
                 if (selected.length === 0) {
                     // All done
+<<<<<<< HEAD
                     let msg = `Connected ${connectedCount} pages`;
+=======
+                    let msg = `Connected ${connectedCount} page(s)`;
+>>>>>>> abhi/main
                     if (errors > 0) msg += ` (${errors} failed/skipped)`;
                     frappe.show_alert({ message: msg, indicator: 'green' });
                     setTimeout(() => {

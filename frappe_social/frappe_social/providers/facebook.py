@@ -323,18 +323,30 @@ class FacebookProvider(BaseProvider):
         """
         try:
             attached_media = []
+<<<<<<< HEAD
     
+=======
+
+>>>>>>> abhi/main
             # Handle media files
             for media in media_files or []:
                 file_path = getattr(media, "file_url", None) or media
                 full_path = self._get_full_path(file_path)
+<<<<<<< HEAD
     
+=======
+
+>>>>>>> abhi/main
                 if self._is_video(file_path):
                     if len(media_files) > 1:
                         return PublishResult(
                             success=False, error_message="Only one video allowed in feed post"
                         )
+<<<<<<< HEAD
     
+=======
+
+>>>>>>> abhi/main
                     # Upload video directly (publishes immediately)
                     with open(full_path, "rb") as f:
                         video_resp = requests.post(
@@ -342,6 +354,7 @@ class FacebookProvider(BaseProvider):
                             files={"source": f},
                             data={"description": content or "", "access_token": page_token},
                             timeout=600,
+<<<<<<< HEAD
                         )
                     
                     # FIX: Check status before parsing JSON
@@ -364,6 +377,17 @@ class FacebookProvider(BaseProvider):
                     post_url = f"https://www.facebook.com/{video_id}"
                     return PublishResult(success=True, post_id=video_id, post_url=post_url)
     
+=======
+                        ).json()
+
+                    if "id" not in video_resp:
+                        return self._handle_error(video_resp, "Video upload failed")
+
+                    video_id = video_resp["id"]
+                    post_url = f"https://www.facebook.com/{video_id}"
+                    return PublishResult(success=True, post_id=video_id, post_url=post_url)
+
+>>>>>>> abhi/main
                 # Handle images
                 with open(full_path, "rb") as f:
                     img_resp = requests.post(
@@ -371,6 +395,7 @@ class FacebookProvider(BaseProvider):
                         files={"source": f},
                         data={"published": "false", "access_token": page_token},
                         timeout=60,
+<<<<<<< HEAD
                     )
                 
                 # FIX: Check status before parsing JSON
@@ -394,6 +419,18 @@ class FacebookProvider(BaseProvider):
             # Create post data
             data = {"access_token": page_token, "message": content or ""}
     
+=======
+                    ).json()
+
+                if "id" not in img_resp:
+                    return self._handle_error(img_resp, "Image upload failed")
+
+                attached_media.append({"media_fbid": img_resp["id"]})
+
+            # Create post data
+            data = {"access_token": page_token, "message": content or ""}
+
+>>>>>>> abhi/main
             # Handle scheduling
             if scheduled_time:
                 data.update(
@@ -402,13 +439,21 @@ class FacebookProvider(BaseProvider):
                         "scheduled_publish_time": int(scheduled_time.timestamp()),
                     }
                 )
+<<<<<<< HEAD
     
+=======
+
+>>>>>>> abhi/main
             # Handle CTA
             cta = kwargs.get("cta")
             link = kwargs.get("link")
             url_build = kwargs.get("url_build")
             final_link = url_build if url_build else link
+<<<<<<< HEAD
     
+=======
+
+>>>>>>> abhi/main
             if cta and final_link:
                 cta_type = self._map_cta(cta)
                 if cta_type:
@@ -418,6 +463,7 @@ class FacebookProvider(BaseProvider):
                         )
                     else:
                         data["link"] = final_link
+<<<<<<< HEAD
     
             # Attach media for multi-image posts
             for i, media_item in enumerate(attached_media):
@@ -458,6 +504,23 @@ class FacebookProvider(BaseProvider):
             post_url = f"https://www.facebook.com/{post_id}"
             return PublishResult(success=True, post_id=post_id, post_url=post_url)
     
+=======
+
+            # Attach media for multi-image posts
+            for i, media_item in enumerate(attached_media):
+                data[f"attached_media[{i}]"] = frappe.as_json(media_item)
+
+            # Publish post
+            post_resp = requests.post(f"{self.api_base}/{page_id}/feed", data=data, timeout=60).json()
+
+            if "id" not in post_resp:
+                return self._handle_error(post_resp, "Feed post creation failed")
+
+            post_id = post_resp["id"]
+            post_url = f"https://www.facebook.com/{post_id}"
+            return PublishResult(success=True, post_id=post_id, post_url=post_url)
+
+>>>>>>> abhi/main
         except Exception as e:
             frappe.log_error(title="Facebook Feed Post Error", message=f"{str(e)}\n{frappe.get_traceback()}")
             return PublishResult(success=False, error_message=str(e))

@@ -1,11 +1,16 @@
 {
  "actions": [],
+<<<<<<< HEAD
  "autoname": "format:{integration}",
+=======
+ "autoname": "format:{integration}-{date}",
+>>>>>>> abhi/main
  "creation": "2025-12-15 12:16:23.938317",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "integration",
+<<<<<<< HEAD
   "column_break_bnpv",
   "platform",
   "column_break_xirk",
@@ -37,6 +42,29 @@
   "column_break_aqez",
   "watch_time_minutes",
   "column_break_ocgi",
+=======
+  "platform",
+  "date",
+  "followers_section",
+  "followers_count",
+  "following_count",
+  "posts_count",
+  "column_break_followers",
+  "followers_gained",
+  "followers_lost",
+  "engagement_section",
+  "impressions",
+  "reach",
+  "engagement_rate",
+  "column_break_engagement",
+  "likes",
+  "comments",
+  "shares",
+  "saves",
+  "video_section",
+  "video_views",
+  "watch_time_minutes",
+>>>>>>> abhi/main
   "avg_view_duration",
   "metrics_section",
   "metrics"
@@ -45,6 +73,10 @@
   {
    "fieldname": "integration",
    "fieldtype": "Link",
+<<<<<<< HEAD
+=======
+   "in_list_view": 1,
+>>>>>>> abhi/main
    "in_standard_filter": 1,
    "label": "Integration",
    "options": "Social Integration",
@@ -52,10 +84,17 @@
   },
   {
    "fieldname": "platform",
+<<<<<<< HEAD
    "fieldtype": "Select",
    "in_standard_filter": 1,
    "label": "Platform",
    "options": "Facebook\nInstagram\nTwitter\nYoutube\nLinkedin",
+=======
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Platform",
+>>>>>>> abhi/main
    "read_only": 1
   },
   {
@@ -128,6 +167,10 @@
    "default": "0",
    "fieldname": "engagement_rate",
    "fieldtype": "Float",
+<<<<<<< HEAD
+=======
+   "in_list_view": 1,
+>>>>>>> abhi/main
    "label": "Engagement Rate %"
   },
   {
@@ -138,7 +181,10 @@
    "default": "0",
    "fieldname": "likes",
    "fieldtype": "Int",
+<<<<<<< HEAD
    "in_list_view": 1,
+=======
+>>>>>>> abhi/main
    "label": "Likes"
   },
   {
@@ -187,7 +233,10 @@
    "collapsible": 1,
    "fieldname": "metrics_section",
    "fieldtype": "Section Break",
+<<<<<<< HEAD
    "hidden": 1,
+=======
+>>>>>>> abhi/main
    "label": "Detailed Metrics"
   },
   {
@@ -195,6 +244,7 @@
    "fieldtype": "Table",
    "label": "Metrics",
    "options": "Social Analytics Metric"
+<<<<<<< HEAD
   },
   {
    "fieldname": "column_break_xirk",
@@ -235,12 +285,18 @@
   {
    "fieldname": "column_break_aqez",
    "fieldtype": "Column Break"
+=======
+>>>>>>> abhi/main
   }
  ],
  "hide_toolbar": 1,
  "in_create": 1,
  "links": [],
+<<<<<<< HEAD
  "modified": "2026-02-05 12:31:11.982075",
+=======
+ "modified": "2025-12-24 12:56:29.157325",
+>>>>>>> abhi/main
  "modified_by": "Administrator",
  "module": "Frappe Social",
  "name": "Social Analytics",
@@ -250,6 +306,16 @@
   {
    "create": 1,
    "delete": 1,
+<<<<<<< HEAD
+=======
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+>>>>>>> abhi/main
    "email": 1,
    "export": 1,
    "print": 1,

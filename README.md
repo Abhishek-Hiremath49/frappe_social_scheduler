@@ -34,7 +34,11 @@ A comprehensive social media scheduling and analytics module for Frappe/ERPNext.
 
 ```bash
 # Get the app
+<<<<<<< HEAD
 bench get-app https://github.com/prethive303/frappe_social.git
+=======
+bench get-app https://github.com/macrobian88/frappe-social-media-scheduler.git
+>>>>>>> abhi/main
 
 # Install on your site
 bench --site your-site.local install-app frappe_social
@@ -51,7 +55,11 @@ pip install -r requirements.txt
 
 ```bash
 cd frappe-bench/apps
+<<<<<<< HEAD
 git clone https://github.com/prethive303/frappe_social.git
+=======
+git clone https://github.com/macrobian88/frappe-social-media-scheduler.git frappe_social
+>>>>>>> abhi/main
 cd frappe_social
 pip install -r requirements.txt
 cd ../..
@@ -231,7 +239,11 @@ MIT License - see [LICENSE](LICENSE) file.
 
 ## Support
 
+<<<<<<< HEAD
 - GitHub Issues: [Report bugs or request features](https://github.com/prithive303/frappe_social/issues)
+=======
+- GitHub Issues: [Report bugs or request features](https://github.com/macrobian88/frappe-social-media-scheduler/issues)
+>>>>>>> abhi/main
 
 ## Changelog
 
